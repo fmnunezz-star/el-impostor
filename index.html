@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="El Impostor: juego de deducción y fiesta en español para pasar el celular. Funciona sin internet." />
+  <meta name="theme-color" content="#0f1014" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="El Impostor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <title>El Impostor — Juego de mesa</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="has-splash">
+
+  <!-- ==================== SPLASH / SESSION INTRO ==================== -->
+  <div id="splash-screen" class="splash-screen" role="dialog" aria-modal="true" aria-label="Bienvenida a El Impostor">
+    <div class="splash-inner">
+      <div class="splash-emblem-wrap">
+        <div class="splash-emblem-glow" aria-hidden="true"></div>
+        <img src="./icons/brand-emblem.png" alt="Ícono de El Impostor" class="splash-emblem" width="120" height="120" />
+      </div>
+
+      <div class="splash-copy">
+        <h1>El Impostor</h1>
+        <p>Pasá el celu, tirá una pista y descubrí quién está chamuyando.</p>
+      </div>
+
+      <button id="btn-enter-app" type="button" class="splash-cta btn-press">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6.5 4.8c0-1.15 1.25-1.85 2.24-1.26l11.2 6.72c.96.58.96 1.96 0 2.54l-11.2 6.72c-.99.59-2.24-.11-2.24-1.26V4.8Z" />
+        </svg>
+        <span>Entrar a jugar</span>
+      </button>
+
+      <div class="splash-meta">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+        <span>Revelado en silencio · Funciona sin internet</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div id="app" class="app-shell">
+
+    <!-- Header -->
+    <header class="app-header">
+      <button id="btn-brand-home" type="button" class="brand-btn" aria-label="Volver al inicio">
+        <img src="./icons/brand-emblem.png" alt="" class="brand-icon" width="38" height="38" />
+        <div class="brand-text">
+          <h2 class="brand-title">El Impostor</h2>
+          <p id="header-subtitle" class="brand-sub">Juego de deducción</p>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <button id="btn-open-scores" type="button" class="icon-btn icon-btn--gold btn-press" title="Tabla de puntos" aria-label="Tabla de puntos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 4h10v6a5 5 0 0 1-10 0V4Z" fill="currentColor" fill-opacity="0.16" />
+            <path d="M7 6H4.5a1.5 1.5 0 0 0-1.5 1.5V8a3.5 3.5 0 0 0 3.5 3.5H7" />
+            <path d="M17 6h2.5A1.5 1.5 0 0 1 21 7.5V8a3.5 3.5 0 0 1-3.5 3.5H17" />
+            <path d="M12 15v4" />
+            <path d="M8.5 20h7" />
+          </svg>
+        </button>
+
+        <button id="btn-toggle-sfx" type="button" class="icon-btn btn-press" title="Sonido" aria-label="Activar o silenciar sonido">
+          <svg id="icon-sfx-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" fill-opacity="0.15" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M18.6 5.8a9 9 0 0 1 0 12.4" />
+          </svg>
+          <svg id="icon-sfx-off" class="hidden icon-btn--muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" fill-opacity="0.1" />
+            <path d="m22 9-6 6" />
+            <path d="m16 9 6 6" />
+          </svg>
+        </button>
+
+        <button id="btn-toggle-theme" type="button" class="icon-btn btn-press" title="Cambiar tema" aria-label="Cambiar modo claro u oscuro">
+          <svg id="icon-theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.16" />
+            <path d="M12 2.8v2M12 19.2v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.8 12h2M19.2 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+          <svg id="icon-theme-dark" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.4 14.3A8.5 8.5 0 0 1 9.7 3.6a8.6 8.6 0 1 0 10.7 10.7Z" fill="currentColor" fill-opacity="0.16" />
+          </svg>
+        </button>
+
+        <button id="btn-open-rules" type="button" class="icon-btn btn-press" title="Cómo se juega" aria-label="Cómo se juega">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.2" fill="currentColor" fill-opacity="0.12" />
+            <path d="M9.3 9.3a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.4-2.7 3.6" />
+            <circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Area -->
+    <main id="main-content" class="main-area">
+
+      <!-- ==================== SCREEN: SETUP ==================== -->
+      <section id="screen-setup" class="screen animate-view">
+
+        <!-- Subtle Install Prompt Banner (hidden when already installed or dismissed) -->
+        <div id="install-banner" class="install-banner hidden">
+          <div class="install-banner-left">
+            <img src="./icons/brand-emblem.png" alt="" class="install-banner-icon" width="34" height="34" />
+            <div style="min-width:0">
+              <p class="install-banner-title">Instalala en tu celu</p>
+              <p class="install-banner-desc">Queda como app y anda sin internet.</p>
+            </div>
+          </div>
+          <div class="install-banner-actions">
+            <button id="btn-install-action" type="button" class="btn-chip btn-chip--accent btn-press">Instalar</button>
+            <button id="btn-install-dismiss" type="button" class="player-remove" aria-label="Ocultar aviso">×</button>
+          </div>
+        </div>
+
+        <p class="intro-line">
+          Un solo celular, una palabra secreta y al menos un impostor intentando disimular.
+        </p>
+
+        <!-- Players Card -->
+        <div class="card card-stack">
+          <div class="card-head">
+            <h3 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="8.5" r="3.4" fill="currentColor" fill-opacity="0.18" />
+                <path d="M2.8 19.2c0-3 2.8-5.1 6.2-5.1s6.2 2.1 6.2 5.1" />
+                <circle cx="17" cy="9.2" r="2.6" fill="currentColor" fill-opacity="0.12" />
+                <path d="M16.6 14.3c2.6.2 4.6 2 4.6 4.7" />
+              </svg>
+              <span>Jugadores</span>
+            </h3>
+            <span id="player-count-badge" class="count-pill tabular-nums">4 / 14</span>
+          </div>
+
+          <form id="form-add-player" class="add-player-form">
+            <input
+              id="input-player-name"
+              type="text"
+              maxlength="18"
+              placeholder="Sumar nombre (ej: Lucas)"
+              autocomplete="off"
+              class="input flex-1"
+            />
+            <button type="submit" class="btn-primary btn-inline btn-press">Sumar</button>
+          </form>
+
+          <div id="players-list" class="players-list"></div>
+          <p id="players-warning" class="form-error hidden">Necesitás al menos 3 jugadores para arrancar.</p>
+        </div>
+
+        <!-- Categories Card -->
+        <div class="card card-stack">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="12" height="16" rx="2.5" fill="currentColor" fill-opacity="0.16" />
+                  <path d="M15 6.5h3a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 18 20.5h-1" />
+                  <path d="M7 9.5h4M7 13.5h4" />
+                </svg>
+                <span>Categorías</span>
+              </h3>
+              <p id="selected-words-count" class="card-sub">0 palabras listas</p>
+            </div>
+            <div class="flex-row-gap">
+              <button id="btn-toggle-all-cats" type="button" class="btn-chip btn-press">Todas</button>
+              <button id="btn-open-custom" type="button" class="btn-chip btn-press">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span>Mis palabras</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="categories-grid" class="categories-grid"></div>
+          <p id="categories-warning" class="form-error hidden">Elegí al menos una categoría con palabras.</p>
+        </div>
+
+        <!-- Config Card -->
+        <div class="card card-stack">
+          <h3 class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <circle cx="9" cy="7" r="2.5" fill="currentColor" fill-opacity="0.22" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+              <circle cx="15" cy="17" r="2.5" fill="currentColor" fill-opacity="0.22" />
+            </svg>
+            <span>Configuración</span>
+          </h3>
+
+          <div class="option-group">
+            <div class="option-label-row">
+              <span>Impostores</span>
+              <span id="impostor-hint-cap">Máx. 1 con 4 jug.</span>
+            </div>
+            <div id="impostor-options" class="seg-grid-4">
+              <button type="button" data-impostors="1" class="impostor-btn seg-btn btn-press">1</button>
+              <button type="button" data-impostors="2" class="impostor-btn seg-btn btn-press">2</button>
+              <button type="button" data-impostors="3" class="impostor-btn seg-btn btn-press">3</button>
+              <button type="button" data-impostors="random" class="impostor-btn seg-btn seg-btn--sm btn-press">Sorpresa</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label-row">
+              <span>Tiempo de debate</span>
+            </div>
+            <div id="timer-options" class="seg-grid-5">
+              <button type="button" data-timer="0" class="timer-btn seg-btn seg-btn--sm btn-press">Libre</button>
+              <button type="button" data-timer="60" class="timer-btn seg-btn seg-btn--sm btn-press">1m</button>
+              <button type="button" data-timer="120" class="timer-btn seg-btn seg-btn--sm btn-press">2m</button>
+              <button type="button" data-timer="180" class="timer-btn seg-btn seg-btn--sm btn-press">3m</button>
+              <button type="button" data-timer="300" class="timer-btn seg-btn seg-btn--sm btn-press">5m</button>
+            </div>
+          </div>
+
+          <div class="toggle-list">
+            <button type="button" id="toggle-show-category" class="toggle-row">
+              <div>
+                <p class="toggle-title">Mostrar categoría al impostor</p>
+                <p class="toggle-desc">Para que pueda orientarse al empezar</p>
+              </div>
+              <span class="switch-track" data-on="true"><span class="switch-thumb"></span></span>
+            </button>
+
+            <button type="button" id="toggle-show-hint" class="toggle-row">
+              <div>
+                <p class="toggle-title">Pista sutil al impostor</p>
+                <p class="toggle-desc">Una sola palabra ambigua para disimular</p>
+              </div>
+              <span class="switch-track" data-on="true"><span class="switch-thumb"></span></span>
+            </button>
+
+            <button type="button" id="toggle-impostors-know" class="toggle-row">
+              <div>
+                <p class="toggle-title">Impostores se conocen</p>
+                <p class="toggle-desc">Si hay 2 o más, ven a sus cómplices</p>
+              </div>
+              <span class="switch-track" data-on="true"><span class="switch-thumb"></span></span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-start-game" type="button" class="btn-primary btn-press">
+          <span>Repartir roles</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
+          </svg>
+        </button>
+
+        <div class="setup-footer">
+          <button id="btn-open-install" type="button">Cómo instalar en el celu</button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN: REVEAL (PASS & PLAY) ==================== -->
+      <section id="screen-reveal" class="screen screen--full hidden animate-view">
+        <div class="stack-sm">
+          <div class="progress-head">
+            <span id="reveal-progress-label">Jugador 1 de 4</span>
+            <span id="reveal-round-chip" class="tabular-nums">Ronda 1</span>
+          </div>
+          <div class="progress-track">
+            <div id="reveal-progress-bar" class="progress-fill" style="width: 25%"></div>
+          </div>
+        </div>
+
+        <div class="flip-scene">
+          <div id="reveal-card" class="flip-card">
+            <!-- Front -->
+            <div class="flip-face flip-front">
+              <div id="reveal-avatar" class="avatar-dot avatar-dot--lg"></div>
+              <div>
+                <p class="eyebrow">Pasale el celu a</p>
+                <h2 id="reveal-player-name" class="reveal-name"></h2>
+              </div>
+              <p class="reveal-hint">
+                Que nadie más mire la pantalla. El revelado es completamente silencioso.
+              </p>
+              <div class="tap-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.2 12s3.8-7 9.8-7 9.8 7 9.8 7-3.8 7-9.8 7-9.8-7-9.8-7Z" fill="currentColor" fill-opacity="0.16" />
+                  <circle cx="12" cy="12" r="2.8" />
+                </svg>
+                <span>Tocá para ver tu rol</span>
+              </div>
+            </div>
+
+            <!-- Back -->
+            <div id="reveal-back-face" class="flip-face flip-back">
+              <span id="role-badge" class="role-badge"></span>
+              <div id="role-icon-wrap" class="role-icon-wrap"></div>
+              <div>
+                <p id="role-eyebrow" class="eyebrow"></p>
+                <h2 id="role-main-text" class="role-main-word"></h2>
+              </div>
+              <div id="role-meta-box" class="role-meta-box"></div>
+              <p id="role-tip" class="reveal-hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <button id="btn-reveal-action" type="button" class="btn-primary btn-press">Ver mi rol</button>
+          <button id="btn-cancel-round" type="button" class="btn-ghost btn-press">Cancelar y volver al inicio</button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN: DISCUSS ==================== -->
+      <section id="screen-discuss" class="screen hidden animate-view">
+        <div class="card center-card">
+          <div class="round-chip">
+            <span id="discuss-round-label">Vuelta 1</span>
+            <span>·</span>
+            <span id="discuss-impostor-label">1 impostor</span>
+          </div>
+
+          <div>
+            <h2 class="screen-heading">¡A debatir!</h2>
+            <p class="card-sub" style="max-width:290px;margin:6px auto 0;">
+              Digan una palabra o pista por turno. Cuando sospechen de alguien, vayan a votar.
+            </p>
+          </div>
+
+          <div class="starter-box">
+            <div id="starter-avatar" class="avatar-dot avatar-dot--md"></div>
+            <div style="text-align:left;min-width:0">
+              <p class="starter-label">Arranca diciendo pista</p>
+              <p id="starter-name" class="starter-name truncate"></p>
+            </div>
+          </div>
+
+          <div id="timer-container" class="timer-wrap">
+            <div class="timer-ring-box">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border-strong)" stroke-width="6.5" />
+                <circle
+                  id="timer-ring"
+                  class="timer-ring-progress"
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  fill="none"
+                  stroke="var(--gold)"
+                  stroke-width="6.5"
+                  stroke-linecap="round"
+                  stroke-dasharray="326.73"
+                  stroke-dashoffset="0"
+                />
+              </svg>
+              <div class="timer-inner">
+                <span id="timer-display" class="timer-display mono tabular-nums">02:00</span>
+                <span id="timer-status" class="timer-status">En pausa</span>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button id="btn-timer-toggle" type="button" class="btn-chip btn-chip--accent btn-press">Iniciar</button>
+              <button id="btn-timer-plus" type="button" class="btn-chip btn-press">+30s</button>
+              <button id="btn-timer-reset" type="button" class="btn-chip btn-press">Reiniciar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-stack">
+          <div class="card-head">
+            <span class="eyebrow">En juego</span>
+            <span id="discuss-category-chip" class="text-xs font-bold"></span>
+          </div>
+          <div id="discuss-players-list" class="players-list"></div>
+        </div>
+
+        <div class="stack-sm">
+          <button id="btn-go-vote" type="button" class="btn-danger btn-press">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5 9.5 17 19 7.5" />
+            </svg>
+            <span>Ir a votar</span>
+          </button>
+          <button id="btn-reveal-direct" type="button" class="btn-secondary btn-press">
+            Revelar respuesta directamente
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN: VOTE ==================== -->
+      <section id="screen-vote" class="screen hidden animate-view">
+        <div class="card card-stack">
+          <div>
+            <h2 class="screen-heading">Votación</h2>
+            <p id="vote-subtitle" class="card-sub">Tocá a quién deciden expulsar entre todos.</p>
+          </div>
+
+          <div class="seg-grid-2">
+            <button id="btn-vote-mode-group" type="button" class="seg-tab btn-press">Voto grupal</button>
+            <button id="btn-vote-mode-secret" type="button" class="seg-tab btn-press">Voto secreto</button>
+          </div>
+
+          <div id="secret-voter-banner" class="secret-banner hidden">
+            <div class="secret-banner-left">
+              <div id="secret-voter-avatar" class="avatar-dot avatar-dot--md"></div>
+              <div style="min-width:0">
+                <p class="starter-label">Vota en secreto</p>
+                <p id="secret-voter-name" class="starter-name truncate"></p>
+              </div>
+            </div>
+            <span id="secret-vote-progress" class="mono font-bold text-xs tabular-nums">1/4</span>
+          </div>
+
+          <div id="vote-candidates" class="vote-grid"></div>
+
+          <button id="btn-confirm-vote" type="button" disabled class="btn-danger btn-press">
+            Elegí un jugador
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-back-discuss" type="button" class="btn-secondary btn-press">Volver al debate</button>
+          <button id="btn-skip-vote" type="button" class="btn-secondary btn-press">Empate · Saltear</button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN: OUTCOME ==================== -->
+      <section id="screen-outcome" class="screen screen--full hidden animate-view">
+        <div style="margin:auto 0;">
+          <div id="outcome-card" class="card center-card animate-reveal">
+            <div id="outcome-icon" class="outcome-icon"></div>
+
+            <div>
+              <p id="outcome-eyebrow" class="outcome-eyebrow"></p>
+              <h2 id="outcome-title" class="outcome-title"></h2>
+            </div>
+            <p id="outcome-desc" class="outcome-desc"></p>
+
+            <div id="outcome-tally" class="summary-box hidden">
+              <p class="eyebrow">Resultado de la votación</p>
+              <div id="outcome-tally-rows" class="stack-sm"></div>
+            </div>
+
+            <div id="outcome-summary" class="summary-box hidden">
+              <div class="summary-head">
+                <div>
+                  <p class="starter-label">La palabra secreta era</p>
+                  <p id="summary-word" class="summary-word"></p>
+                </div>
+                <span id="summary-category" class="count-pill"></span>
+              </div>
+              <div class="role-meta-row">
+                <span class="text-xs">Pista sutil del impostor</span>
+                <strong id="summary-hint" class="text-xs"></strong>
+              </div>
+              <div class="stack-sm" style="gap:6px">
+                <span class="text-xs text-muted">Impostor(es) de la ronda</span>
+                <div id="summary-impostors" class="flex-wrap"></div>
+              </div>
+            </div>
+
+            <div id="last-chance-box" class="steal-box hidden">
+              <p class="text-xs font-bold">Última chance del impostor</p>
+              <p class="text-xs text-muted" style="margin:0;line-height:1.4;">
+                Si adivina la palabra en voz alta antes de verla, ¡se roba la ronda!
+              </p>
+              <button id="btn-steal-win" type="button" class="btn-warning btn-press">
+                La adivinó · Robar punto
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="outcome-actions" class="stack-sm"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: RULES ==================== -->
+  <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="title-rules">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="title-rules" class="modal-title">Cómo se juega</h2>
+          <p class="card-sub">Reglas rápidas para arrancar en 10 segundos</p>
+        </div>
+        <button data-close-modal="modal-rules" type="button" class="modal-close btn-press" aria-label="Cerrar">✕</button>
+      </div>
+
+      <ol class="rule-list">
+        <li class="rule-item">
+          <span class="rule-num">1</span>
+          <div>
+            <h3>Pasá el celu en silencio</h3>
+            <p>Todos ven la palabra secreta menos el impostor. Al dar vuelta la carta no suena nada, así que nadie puede delatar a otro por el audio.</p>
+          </div>
+        </li>
+        <li class="rule-item">
+          <span class="rule-num">2</span>
+          <div>
+            <h3>Tirá una pista por turno</h3>
+            <p>Decí una palabra asociada. No seas tan obvio (se la regalás al impostor) ni tan raro (te terminan votando a vos).</p>
+          </div>
+        </li>
+        <li class="rule-item">
+          <span class="rule-num">3</span>
+          <div>
+            <h3>Debatan y voten</h3>
+            <p>Voten todos juntos rápido o pasen el celu para votar en secreto. Si atrapan a todos los impostores, ganan los inocentes.</p>
+          </div>
+        </li>
+        <li class="rule-item">
+          <span class="rule-num rule-num--gold">4</span>
+          <div>
+            <h3>Última chance</h3>
+            <p>Si atrapan al impostor, todavía puede decir qué palabra cree que era. Si le acierta, se roba la ronda (+2 pts).</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="role-meta-row divider-top text-xs text-muted">
+        <span>Inocentes: <strong style="color:var(--text)">+1 pt c/u</strong></span>
+        <span>Impostor: <strong style="color:var(--text)">+2 pts</strong></span>
+      </div>
+
+      <button data-close-modal="modal-rules" type="button" class="btn-primary btn-press">¡Entendido!</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SCOREBOARD ==================== -->
+  <div id="modal-scores" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="title-scores">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="title-scores" class="modal-title">Tabla de puntos</h2>
+          <p id="scores-rounds-played" class="card-sub">0 rondas jugadas</p>
+        </div>
+        <button data-close-modal="modal-scores" type="button" class="modal-close btn-press" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div id="scores-list" class="stack-sm"></div>
+
+      <div class="btn-row">
+        <button id="btn-reset-scores" type="button" class="btn-secondary btn-press text-danger">Reiniciar puntos</button>
+        <button data-close-modal="modal-scores" type="button" class="btn-primary btn-press" style="height:42px;border-radius:12px;font-size:13px;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM WORD PACKS ==================== -->
+  <div id="modal-custom" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="title-custom">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="title-custom" class="modal-title">Mis palabras</h2>
+          <p class="card-sub">Sumá listas propias con temas o chistes del grupo.</p>
+        </div>
+        <button data-close-modal="modal-custom" type="button" class="modal-close btn-press" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="form-custom-pack" class="pack-box">
+        <input
+          id="custom-pack-name"
+          type="text"
+          maxlength="24"
+          placeholder="Nombre (ej: La Familia)"
+          class="input"
+        />
+        <textarea
+          id="custom-pack-words"
+          rows="4"
+          placeholder="Una por línea. Opcional: Palabra: Pista&#10;Ej:&#10;Sobremesa del domingo: Ruido&#10;El perro del abuelo: Patio&#10;Torta rogel"
+          class="textarea"
+        ></textarea>
+        <p class="card-sub" style="margin:0;">Si omitís los dos puntos, el impostor verá “Sin pista”.</p>
+        <p id="custom-pack-error" class="form-error hidden"></p>
+        <button type="submit" class="btn-primary btn-press" style="height:42px;border-radius:12px;font-size:13px;">Guardar categoría</button>
+      </form>
+
+      <div class="stack-sm">
+        <span class="eyebrow">Tus listas guardadas</span>
+        <div id="custom-packs-list" class="stack-sm"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INSTALL GUIDE (ANDROID / iOS) ==================== -->
+  <div id="modal-install" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="title-install">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="title-install" class="modal-title">Instalar en el celular</h2>
+          <p class="card-sub">Queda con su ícono en la pantalla y anda sin internet.</p>
+        </div>
+        <button data-close-modal="modal-install" type="button" class="modal-close btn-press" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="install-steps">
+        <div class="install-step">
+          <div class="install-step-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="3" width="12" height="18" rx="3" fill="currentColor" fill-opacity="0.14" />
+              <path d="M10.5 17.5h3" />
+            </svg>
+          </div>
+          <div>
+            <h3>En Android (Chrome)</h3>
+            <p>Tocá el botón <strong>Instalar</strong> si aparece arriba, o abrí el menú <strong>⋮</strong> y elegí <strong>“Instalar app”</strong> / <strong>“Agregar a pantalla principal”</strong>.</p>
+          </div>
+        </div>
+
+        <div class="install-step">
+          <div class="install-step-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 15V4" />
+              <path d="m8 8 4-4 4 4" />
+              <path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+            </svg>
+          </div>
+          <div>
+            <h3>En iPhone (Safari)</h3>
+            <p>Tocá el botón <strong>Compartir</strong> abajo al medio y elegí <strong>“Agregar a pantalla de inicio”</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-install-native-modal" type="button" class="btn-primary btn-press hidden">Instalar ahora</button>
+      <button data-close-modal="modal-install" type="button" class="btn-secondary btn-press">Listo</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
