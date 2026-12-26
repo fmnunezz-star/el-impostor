@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'el-impostor-v1';
+const CACHE_VERSION = 'el-impostor-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -39,26 +39,37 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  const isCodeAsset = event.request.mode === 'navigate'
+    || /\.(html|js|css|json)$/i.test(url.pathname)
+    || url.pathname.endsWith('/');
+
+  if (isCodeAsset) {
+    // Network-first so installed phones receive updates immediately when online
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const clone = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Cache-first for static icons/images
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      if (cached) {
-        // Refresh in background for same-origin updates
-        fetch(event.request)
-          .then((response) => {
-            if (response && response.ok && response.type === 'basic') {
-              caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, response.clone()));
-            }
-          })
-          .catch(() => {});
-        return cached;
-      }
+      if (cached) return cached;
       return fetch(event.request).then((response) => {
         if (response && response.ok && response.type === 'basic') {
           const clone = response.clone();
           caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, clone));
         }
         return response;
-      }).catch(() => caches.match('./index.html'));
+      });
     })
   );
 });

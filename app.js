@@ -336,7 +336,9 @@
     installBannerDismissed: false,
     scores: {},
     roundsPlayed: 0,
-    usedWords: {}
+    usedWords: {},
+    impostorHistory: { counts: {}, lastNames: [], lastRound: {}, roundSeq: 0 },
+    lastStarterName: ''
   };
 
   let state = loadState();
@@ -353,6 +355,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(defaultState);
       const parsed = JSON.parse(raw);
+      const rawHist = parsed.impostorHistory && typeof parsed.impostorHistory === 'object' ? parsed.impostorHistory : {};
       return {
         ...structuredClone(defaultState),
         ...parsed,
@@ -360,7 +363,14 @@
         selectedCategories: Array.isArray(parsed.selectedCategories) ? parsed.selectedCategories : defaultState.selectedCategories.slice(),
         customPacks: Array.isArray(parsed.customPacks) ? parsed.customPacks : [],
         scores: parsed.scores && typeof parsed.scores === 'object' ? parsed.scores : {},
-        usedWords: parsed.usedWords && typeof parsed.usedWords === 'object' ? parsed.usedWords : {}
+        usedWords: parsed.usedWords && typeof parsed.usedWords === 'object' ? parsed.usedWords : {},
+        impostorHistory: {
+          counts: rawHist.counts && typeof rawHist.counts === 'object' ? rawHist.counts : {},
+          lastNames: Array.isArray(rawHist.lastNames) ? rawHist.lastNames : [],
+          lastRound: rawHist.lastRound && typeof rawHist.lastRound === 'object' ? rawHist.lastRound : {},
+          roundSeq: typeof rawHist.roundSeq === 'number' ? rawHist.roundSeq : 0
+        },
+        lastStarterName: typeof parsed.lastStarterName === 'string' ? parsed.lastStarterName : ''
       };
     } catch {
       return structuredClone(defaultState);
@@ -749,6 +759,87 @@
     return chosen;
   }
 
+  function pickFairImpostors(names, impostorCount) {
+    if (!state.impostorHistory || typeof state.impostorHistory !== 'object') {
+      state.impostorHistory = { counts: {}, lastNames: [], lastRound: {}, roundSeq: 0 };
+    }
+    const hist = state.impostorHistory;
+    if (!hist.counts || typeof hist.counts !== 'object') hist.counts = {};
+    if (!Array.isArray(hist.lastNames)) hist.lastNames = [];
+    if (!hist.lastRound || typeof hist.lastRound !== 'object') hist.lastRound = {};
+    if (typeof hist.roundSeq !== 'number') hist.roundSeq = 0;
+
+    const keys = names.map(n => n.trim().toLowerCase());
+    const existingCounts = keys
+      .filter(k => typeof hist.counts[k] === 'number')
+      .map(k => hist.counts[k]);
+    // New players joining mid-session start at the current minimum so they don't hog impostor
+    const baseCount = existingCounts.length > 0 ? Math.min(...existingCounts) : 0;
+    keys.forEach(k => {
+      if (typeof hist.counts[k] !== 'number') hist.counts[k] = baseCount;
+      if (typeof hist.lastRound[k] !== 'number') hist.lastRound[k] = hist.roundSeq;
+    });
+
+    const lastSet = new Set(hist.lastNames);
+    const chosen = [];
+    const chosenKeys = new Set();
+    const nextRound = hist.roundSeq + 1;
+
+    for (let slot = 0; slot < impostorCount; slot++) {
+      const remaining = names
+        .map((name, idx) => ({ idx, name, key: keys[idx] }))
+        .filter(p => !chosenKeys.has(p.key));
+
+      // Avoid repeating anyone who was impostor in the immediately preceding round
+      let eligible = remaining.filter(p => !lastSet.has(p.key));
+      if (eligible.length === 0) eligible = remaining;
+
+      const minCount = Math.min(...eligible.map(p => hist.counts[p.key]));
+      // Anti-drought guarantee: nobody goes more than N rounds without being impostor
+      const overdue = eligible.filter(p => (nextRound - hist.lastRound[p.key]) >= names.length + 1);
+
+      let pick;
+      if (overdue.length > 0) {
+        const maxGap = Math.max(...overdue.map(p => nextRound - hist.lastRound[p.key]));
+        const topOverdue = overdue.filter(p => (nextRound - hist.lastRound[p.key]) === maxGap);
+        pick = topOverdue[Math.floor(Math.random() * topOverdue.length)];
+      } else {
+        const minPool = eligible.filter(p => hist.counts[p.key] === minCount);
+        const decoyPool = eligible.filter(p => hist.counts[p.key] === minCount + 1);
+        // Keep ~22% surprise when only 1 player remains at minCount so players can't count rounds
+        if (minPool.length === 1 && decoyPool.length > 0 && Math.random() < 0.22) {
+          pick = decoyPool[Math.floor(Math.random() * decoyPool.length)];
+        } else {
+          pick = minPool[Math.floor(Math.random() * minPool.length)];
+        }
+      }
+
+      chosen.push(pick.idx);
+      chosenKeys.add(pick.key);
+    }
+
+    hist.roundSeq = nextRound;
+    hist.lastNames = [...chosenKeys];
+    chosenKeys.forEach(k => {
+      hist.counts[k] = (hist.counts[k] || 0) + 1;
+      hist.lastRound[k] = nextRound;
+    });
+
+    return chosen;
+  }
+
+  function pickFairStarter(names) {
+    const keys = names.map(n => n.trim().toLowerCase());
+    let candidates = names.map((_, idx) => idx);
+    if (state.lastStarterName && names.length > 1) {
+      const filtered = candidates.filter(idx => keys[idx] !== state.lastStarterName);
+      if (filtered.length > 0) candidates = filtered;
+    }
+    const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
+    state.lastStarterName = keys[chosenIdx];
+    return chosenIdx;
+  }
+
   function startMatch() {
     if (state.players.length < 3) {
       showToast('Necesitás al menos 3 jugadores');
@@ -771,8 +862,11 @@
       impostorCount = Math.min(maxImp, Math.max(1, Number(state.impostorsSetting)));
     }
 
-    const shuffled = shuffle([...Array(count).keys()]);
-    const impostorIds = new Set(shuffled.slice(0, impostorCount));
+    const impostorIndices = pickFairImpostors(state.players, impostorCount);
+    const impostorIds = new Set(impostorIndices);
+    const starterId = pickFairStarter(state.players);
+    saveState();
+
     const players = state.players.map((name, idx) => ({
       id: idx,
       name,
@@ -787,7 +881,7 @@
       word: picked.word,
       hint: picked.hint || '',
       categoryName: picked.catName,
-      starterId: Math.floor(Math.random() * count),
+      starterId,
       revealIndex: 0,
       cardFlipped: false,
       hasSeenCurrent: false,
@@ -1637,10 +1731,12 @@
   $('btn-reset-scores').addEventListener('click', () => {
     state.scores = {};
     state.roundsPlayed = 0;
+    state.impostorHistory = { counts: {}, lastNames: [], lastRound: {}, roundSeq: 0 };
+    state.lastStarterName = '';
     saveState();
     sfx.tap();
     renderScoreboard();
-    showToast('Puntajes reiniciados');
+    showToast('Puntajes y rotación reiniciados');
   });
 
   // Custom packs
